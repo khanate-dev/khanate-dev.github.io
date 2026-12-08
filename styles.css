@@ -129,6 +129,19 @@ h1 {
 	justify-content: space-between;
 }
 
+.products {
+	text-align: center;
+	margin-top: 2.5em;
+}
+
+.products > a {
+	color: var(--fg-color);
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	text-underline-offset: 4px;
+}
+
 .members > span {
 	color: var(--fg-color);
 	font-weight: 600;

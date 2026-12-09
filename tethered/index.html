@@ -51,12 +51,12 @@
 					level is a small puzzle about weight, momentum and a chain that never stretches.
 				</p>
 				<div class="shots">
-					<figure><img src="/tethered/img/haul.webp" alt="Pip hauling Plum across a meadow" width="960" height="540" loading="lazy"></figure>
-					<figure><img src="/tethered/img/step.webp" alt="Plum pinned in place as a step" width="960" height="540" loading="lazy"></figure>
-					<figure><img src="/tethered/img/swing.webp" alt="Pip swinging Plum across a gap" width="960" height="540" loading="lazy"></figure>
-					<figure><img src="/tethered/img/escape.webp" alt="Pip running from a wall of rumbling earth" width="960" height="540" loading="lazy"></figure>
-					<figure><img src="/tethered/img/gate.webp" alt="Plum on a pressure plate holding a gate open" width="960" height="540" loading="lazy"></figure>
-					<figure><img src="/tethered/img/water.webp" alt="Swimming through the Coral Reef" width="960" height="540" loading="lazy"></figure>
+					<figure><a href="/tethered/img/haul-full.webp"><img src="/tethered/img/haul.webp" alt="Pip hauling Plum across a meadow" width="960" height="540" loading="lazy"></a></figure>
+					<figure><a href="/tethered/img/step-full.webp"><img src="/tethered/img/step.webp" alt="Plum pinned in place as a step" width="960" height="540" loading="lazy"></a></figure>
+					<figure><a href="/tethered/img/swing-full.webp"><img src="/tethered/img/swing.webp" alt="Pip swinging Plum across a gap" width="960" height="540" loading="lazy"></a></figure>
+					<figure><a href="/tethered/img/escape-full.webp"><img src="/tethered/img/escape.webp" alt="Pip running from a wall of rumbling earth" width="960" height="540" loading="lazy"></a></figure>
+					<figure><a href="/tethered/img/gate-full.webp"><img src="/tethered/img/gate.webp" alt="Plum on a pressure plate holding a gate open" width="960" height="540" loading="lazy"></a></figure>
+					<figure><a href="/tethered/img/water-full.webp"><img src="/tethered/img/water.webp" alt="Swimming through the Coral Reef" width="960" height="540" loading="lazy"></a></figure>
 				</div>
 			</div>
 		</section>
@@ -120,5 +120,38 @@
 			<nav><a href="/tethered/privacy/">Privacy</a><a href="mailto:tethered@khanate.pk">Contact</a></nav>
 		</div>
 	</footer>
+	<dialog class="viewer" aria-label="Screenshot viewer">
+		<img alt="">
+		<button class="close" type="button" aria-label="Close">&times;</button>
+		<button class="prev" type="button" aria-label="Previous screenshot">&lsaquo;</button>
+		<button class="next" type="button" aria-label="Next screenshot">&rsaquo;</button>
+	</dialog>
+	<script>
+	(() => {
+		const links = [...document.querySelectorAll('.shots a')];
+		const dlg = document.querySelector('.viewer');
+		if (!dlg.showModal) return;
+		const img = dlg.querySelector('img');
+		let i = 0;
+		const show = (n) => {
+			i = (n + links.length) % links.length;
+			img.src = links[i].href;
+			img.alt = links[i].querySelector('img').alt;
+		};
+		links.forEach((a, n) => a.addEventListener('click', (e) => {
+			e.preventDefault();
+			show(n);
+			dlg.showModal();
+		}));
+		dlg.querySelector('.close').onclick = () => dlg.close();
+		dlg.querySelector('.prev').onclick = () => show(i - 1);
+		dlg.querySelector('.next').onclick = () => show(i + 1);
+		dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+		dlg.addEventListener('keydown', (e) => {
+			if (e.key === 'ArrowLeft') show(i - 1);
+			if (e.key === 'ArrowRight') show(i + 1);
+		});
+	})();
+	</script>
 </body>
 </html>

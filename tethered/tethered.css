@@ -70,6 +70,7 @@ a:hover { text-decoration-thickness: 2px; }
 	font-weight: 600; text-decoration: none;
 }
 .badge small { font-weight: 400; color: #5c5c66; }
+.badge:hover { box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.35); }
 
 section { padding: 56px 0; }
 section + section { border-top: 1px solid var(--line); }

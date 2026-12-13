@@ -1,0 +1,38 @@
+---
+// A checkbox switch, styled and wired up entirely in CSS (see global.css).
+// Checked means "the other scheme", so it resets to the system preference on every visit.
+---
+
+<label class="icon-btn theme-switch">
+	<input type="checkbox" role="switch" id="theme-switch" class="visually-hidden" />
+	<svg class="when-light" viewBox="0 0 24 24" aria-hidden="true">
+		<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path>
+	</svg>
+	<svg class="when-dark" viewBox="0 0 24 24" aria-hidden="true">
+		<circle cx="12" cy="12" r="5"></circle>
+		<path
+			d="M12 1v3M12 20v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M1 12h3M20 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"
+			stroke="currentColor"
+			stroke-width="2"
+			stroke-linecap="round"></path>
+	</svg>
+	<!-- its name says what checking it does, which depends only on the system -->
+	<span class="visually-hidden to-dark">Dark theme</span>
+	<span class="visually-hidden to-light">Light theme</span>
+</label>
+
+<style>
+	.theme-switch:has(:focus-visible) {
+		outline: 3px solid var(--purple);
+		outline-offset: 4px;
+	}
+
+	.to-light {
+		display: none;
+	}
+
+	@media (prefers-color-scheme: dark) {
+		.to-dark { display: none; }
+		.to-light { display: inline; }
+	}
+</style>

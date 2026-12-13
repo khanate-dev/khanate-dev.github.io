@@ -1,23 +1,7 @@
-/* Khanate brand: tokens from the Figma brand sheet, Glory as the logo face. */
-
-@font-face {
-	font-family: 'Glory';
-	font-style: normal;
-	font-weight: 100 800;
-	font-display: swap;
-	src: url('/assets/fonts/glory-latin.woff2') format('woff2');
-}
-
-@font-face {
-	font-family: 'Glory';
-	font-style: italic;
-	font-weight: 100 800;
-	font-display: swap;
-	src: url('/assets/fonts/glory-italic-latin.woff2') format('woff2');
-}
+/* Khanate brand: tokens from the Figma brand sheet, Glory (the logo face) via the Fonts API. */
 
 :root {
-	/* follows the system; the theme switch flips it (see bottom) */
+	/* follows the system; the theme switch flips it (see below) */
 	color-scheme: light dark;
 
 	/* palette (khanate-colors) */
@@ -35,10 +19,14 @@
 	/* roles */
 	--bg: light-dark(var(--cream), var(--ink));
 	--fg: light-dark(var(--ink), var(--white));
-	--muted: light-dark(#666666, #b8b8b8);
+	--muted: light-dark(#5c5c66, #b8b8b8);
 	--line: light-dark(var(--ink), var(--white));
+	--card: light-dark(var(--white), #3d3d3d);
+	--rule: light-dark(#d9cfb0, #555555);
+	--link: light-dark(#6f3fc4, #c4a8f5);
+	--shadow: 6px 8px 0 var(--line);
 
-	--font: 'Glory', system-ui, sans-serif;
+	--font: var(--font-glory);
 	--spring: linear(0, 0.016 0.5%, 0.06 1%, 0.226 2%, 1.116 5.4%, 1.375 6.6%, 1.527 7.7%, 1.565 8.2%, 1.585 8.8%, 1.581 9.3%, 1.559 9.8%, 1.458 10.9%, 0.937 14.3%, 0.784 15.5%, 0.693 16.6%, 0.67 17.1%, 0.657 17.7%, 0.671 18.7%, 0.729 19.8%, 1.042 23.3%, 1.13 24.5%, 1.182 25.6%, 1.201 26.7%, 1.192 27.7%, 1.156 28.8%, 0.977 32.2%, 0.925 33.4%, 0.894 34.5%, 0.882 35.6%, 0.887 36.6%, 0.907 37.7%, 1.045 42.4%, 1.069 44.5%, 1.059 46.3%, 0.979 50.9%, 0.96 53.4%, 0.966 55.3%, 1.013 59.9%, 1.024 62.3%, 0.986 71.2%, 1.008 79.9%, 0.995 88.9%, 1);
 	--ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 
@@ -58,7 +46,14 @@ body {
 	color: var(--fg);
 	font-family: var(--font);
 	font-size-adjust: from-font;
+	overflow-wrap: break-word;
 	transition: background-color 0.3s, color 0.3s;
+}
+
+img,
+svg {
+	display: block;
+	max-width: 100%;
 }
 
 ::selection {
@@ -79,6 +74,13 @@ body {
 	overflow: hidden;
 	clip-path: inset(50%);
 	white-space: nowrap;
+}
+
+/* a cross-fade between pages, where the browser supports it */
+@media (prefers-reduced-motion: no-preference) {
+	@view-transition {
+		navigation: auto;
+	}
 }
 
 /* ---------- icon buttons (GitHub, theme switch) ---------- */
@@ -108,16 +110,6 @@ body {
 	}
 }
 
-/* pinned to the top corners of the home page */
-.corner {
-	position: fixed;
-	top: 20px;
-	z-index: 1;
-
-	&.start { left: 20px; }
-	&.end { right: 20px; }
-}
-
 /* ---------- theme switch (CSS only, resets per visit) ---------- */
 /* Checked means "the other scheme": dark on a light system, light on a dark one. */
 
@@ -131,23 +123,10 @@ body {
 	}
 }
 
-.theme-switch {
-	&:has(:focus-visible) {
-		outline: 3px solid var(--purple);
-		outline-offset: 4px;
-	}
-
-	/* its name says what checking it does, which depends only on the system */
-	.to-light { display: none; }
-
-	@media (prefers-color-scheme: dark) {
-		.to-dark { display: none; }
-		.to-light { display: inline; }
-	}
-}
-
 /* show content for the scheme actually rendered (system preference, flipped by the switch) */
-.when-dark { display: none; }
+.when-dark {
+	display: none;
+}
 
 @media (prefers-color-scheme: light) {
 	:root:has(#theme-switch:checked) {
@@ -161,4 +140,47 @@ body {
 		.when-light { display: none; }
 		.when-dark { display: revert; }
 	}
+}
+
+/* ---------- palette pills (members, worlds) ---------- */
+
+.pills {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+
+	li {
+		--c: var(--purple);
+		--t: var(--white);
+		padding: 6px 16px 4px;
+		border: 2px solid var(--line);
+		border-radius: 999px;
+		background: var(--c);
+		color: var(--t);
+		/* 19.2px bold counts as large text, so the palette pairs all meet 3:1 */
+		font-size: 1.2rem;
+		font-weight: 700;
+		line-height: 1.4;
+		rotate: var(--tilt);
+
+		@media (prefers-reduced-motion: no-preference) {
+			transition: rotate 0.6s var(--spring), translate 0.6s var(--spring);
+
+			&:hover {
+				rotate: calc(var(--tilt) * -3);
+				translate: 0 -4px;
+			}
+		}
+	}
+
+	li:nth-child(7n + 1) { --i: 1; --c: var(--purple); --tilt: -2deg; }
+	li:nth-child(7n + 2) { --i: 2; --c: var(--butter); --t: var(--ink); --tilt: 1.5deg; }
+	li:nth-child(7n + 3) { --i: 3; --c: var(--indigo); --tilt: -1deg; }
+	li:nth-child(7n + 4) { --i: 4; --c: var(--gold); --t: var(--ink); --tilt: 2deg; }
+	li:nth-child(7n + 5) { --i: 5; --c: var(--violet); --tilt: -1.5deg; }
+	li:nth-child(7n + 6) { --i: 6; --c: var(--purple-deep); --tilt: 1deg; }
+	li:nth-child(7n + 7) { --i: 7; --c: var(--olive); --tilt: -2deg; }
 }

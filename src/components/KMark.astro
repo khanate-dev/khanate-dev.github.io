@@ -1,0 +1,157 @@
+---
+interface Props {
+	/** The line under the K. */
+	hint?: string;
+}
+
+const { hint = 'psst… the K comes apart' } = Astro.props;
+---
+
+<!-- Decorative and pointer-only: the K is three pieces you can drag and toss. -->
+<k-mark class="mark" aria-hidden="true">
+	<svg class="k" viewBox="-4 -4 72 72">
+		<path
+			class="piece stem"
+			d="M30.4001 0V64H0C0 58.72 4.3203 54.4001 9.59986 54.4001H17.6V9.60026H0C0 4.3207 4.3203 0.000400418 9.59986 0.000400418L30.4001 0Z"
+		></path>
+		<path
+			class="piece arc-top"
+			d="M33.6003 18.2401V30.4001C50.3899 30.4001 64 16.79 64 0.000400418H51.84C51.84 10.0743 43.6742 18.2401 33.6003 18.2401Z"
+		></path>
+		<path
+			class="piece arc-bottom"
+			d="M33.6003 45.7599V33.5999C50.3899 33.5999 64 47.21 64 64H51.84C51.84 53.9261 43.6742 45.7599 33.6003 45.7599Z"
+		></path>
+	</svg>
+	<p class="hint">{hint}</p>
+</k-mark>
+
+<script>
+	// Drag a piece; on release CSS springs it back home.
+	class KMark extends HTMLElement {
+		#controller = new AbortController();
+
+		connectedCallback() {
+			const k = this.querySelector('svg');
+			if (!k) return;
+			k.addEventListener('pointerdown', (event) => this.#grab(k, event), { signal: this.#controller.signal });
+		}
+
+		disconnectedCallback() {
+			this.#controller.abort();
+		}
+
+		#grab(k: SVGSVGElement, event: PointerEvent) {
+			const piece = event.target instanceof SVGPathElement ? event.target : null;
+			if (!piece || event.button !== 0) return;
+			event.preventDefault(); // stop the browser's own drag (it kicks in when a selection covers the K)
+			for (const animation of piece.getAnimations()) animation.finish();
+			piece.setPointerCapture(event.pointerId);
+
+			const start = { x: event.clientX, y: event.clientY };
+			const scale = k.viewBox.baseVal.width / k.getBoundingClientRect().width;
+			const move = (event: PointerEvent) => {
+				const dx = (event.clientX - start.x) * scale;
+				const dy = (event.clientY - start.y) * scale;
+				piece.style.translate = `${dx}px ${dy}px`;
+				piece.style.rotate = `${Math.max(-40, Math.min(40, dx * 0.6))}deg`;
+			};
+
+			piece.addEventListener('pointermove', move);
+			piece.addEventListener(
+				'lostpointercapture',
+				() => {
+					piece.removeEventListener('pointermove', move);
+					piece.style.translate = piece.style.rotate = '';
+				},
+				{ once: true },
+			);
+		}
+	}
+
+	customElements.define('k-mark', KMark);
+</script>
+
+<style>
+	.mark {
+		display: grid;
+		justify-items: center;
+		gap: 16px;
+		/* never part of a text selection, or pressing it would start the browser's own drag */
+		-webkit-user-select: none;
+		user-select: none;
+	}
+
+	.k {
+		width: clamp(180px, 32vw, 380px);
+		overflow: visible;
+	}
+
+	.piece {
+		fill: var(--purple);
+		stroke: var(--line);
+		stroke-width: 1.4;
+		stroke-linejoin: round;
+		cursor: grab;
+		touch-action: none;
+		transform-box: fill-box;
+		transform-origin: center;
+		transition: fill 0.2s;
+
+		&:hover,
+		&:active {
+			fill: var(--violet);
+		}
+
+		&:active {
+			cursor: grabbing;
+		}
+	}
+
+	/* entrance: a short, soft drift into place; offsets are in SVG units (the K is 64 wide) */
+	.stem { --from: -6px 0; --turn: 0deg; --delay: 0.1s; }
+	.arc-top { --from: 5px -5px; --turn: -6deg; --delay: 0.35s; }
+	.arc-bottom { --from: 5px 5px; --turn: 6deg; --delay: 0.6s; }
+
+	@media (prefers-reduced-motion: no-preference) {
+		.piece {
+			/* springs home on release; no transition while held, so it tracks the pointer */
+			transition: fill 0.2s, translate 0.9s var(--spring), rotate 0.9s var(--spring);
+			animation: arrive 1.8s var(--ease-out) var(--delay) backwards;
+
+			&:active {
+				transition: fill 0.2s;
+			}
+		}
+
+		/* the pieces breathe apart when you get close */
+		.k:hover {
+			.stem:not(:active) { translate: -2px 0; }
+			.arc-top:not(:active) { translate: 2.5px -2.5px; rotate: -6deg; }
+			.arc-bottom:not(:active) { translate: 2.5px 2.5px; rotate: 6deg; }
+		}
+	}
+
+	@keyframes arrive {
+		from {
+			translate: var(--from);
+			rotate: var(--turn);
+			opacity: 0;
+		}
+	}
+
+	.hint {
+		margin: 0;
+		font-size: 1rem;
+		font-style: italic;
+		font-weight: 300;
+		color: var(--muted);
+		text-wrap: balance;
+		transition: opacity 0.4s;
+	}
+
+	/* steps aside once you start playing */
+	.k:hover + .hint {
+		opacity: 0;
+	}
+</style>

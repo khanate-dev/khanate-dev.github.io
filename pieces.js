@@ -1,36 +1,28 @@
-// Drag the pieces of the K anywhere; they spring home when released.
-// Purely decorative (the SVG is aria-hidden), so it's pointer-only by design.
-const svg = document.querySelector('.k');
-const mark = document.querySelector('.mark');
+// Drag a piece of the K; CSS springs it home when it's let go.
+// CSS can't follow the pointer, so this only sets the offset while dragging.
+// The K is decorative (aria-hidden), so it's pointer-only by design.
+const k = document.querySelector('.k');
 
-for (const piece of svg?.querySelectorAll('.piece') ?? []) {
-	let start = null;
+k.addEventListener('pointerdown', (event) => {
+	const piece = event.target.closest('.piece');
+	if (!piece || event.button !== 0) return;
+	event.preventDefault(); // stop the browser's own drag (it kicks in when a selection covers the K)
 
-	piece.addEventListener('pointerdown', (event) => {
-		if (event.button !== 0) return;
-		piece.getAnimations().forEach((animation) => animation.finish());
-		start = { x: event.clientX, y: event.clientY };
-		piece.setPointerCapture(event.pointerId);
-		piece.classList.add('dragging');
-		mark.classList.add('played');
-	});
+	piece.getAnimations().forEach((animation) => animation.finish()); // skip the entrance if it's still playing
+	piece.setPointerCapture(event.pointerId);
+	const start = { x: event.clientX, y: event.clientY };
+	const scale = k.viewBox.baseVal.width / k.getBoundingClientRect().width; // screen px -> SVG units
 
-	piece.addEventListener('pointermove', (event) => {
-		if (!start || !piece.hasPointerCapture(event.pointerId)) return;
-		// screen px -> SVG user units
-		const scale = svg.viewBox.baseVal.width / svg.getBoundingClientRect().width;
+	const move = (event) => {
 		const dx = (event.clientX - start.x) * scale;
 		const dy = (event.clientY - start.y) * scale;
 		piece.style.translate = `${dx}px ${dy}px`;
 		piece.style.rotate = `${Math.max(-40, Math.min(40, dx * 0.6))}deg`;
-	});
+	};
 
+	piece.addEventListener('pointermove', move);
 	piece.addEventListener('lostpointercapture', () => {
-		start = null;
-		piece.classList.remove('dragging');
-		piece.classList.add('thrown');
-		piece.style.translate = '';
-		piece.style.rotate = '';
-		setTimeout(() => piece.classList.remove('thrown'), 900);
-	});
-}
+		piece.removeEventListener('pointermove', move);
+		piece.style.translate = piece.style.rotate = '';
+	}, { once: true });
+});

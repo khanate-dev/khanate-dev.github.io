@@ -20,5 +20,5 @@ pnpm preview   # serves dist/; the CSP only applies here, not in dev
 - `src/components/`: the draggable K, the theme switch, the screenshot gallery and viewer.
 - `src/data/tethered.ts`: screenshots, worlds and features.
 - `src/styles/global.css`: brand colours, the theme switch and shared pieces.
-- `src/assets/`: images and fonts that Astro optimises. `src/assets/brand/` holds the logo exports from Figma.
-- `public/`: files served as they are: `CNAME`, `app-ads.txt`, icons and share cards.
+- `src/assets/`: images that Astro optimises. `src/assets/brand/` holds the logo exports from Figma.
+- `public/`: files served as they are: `app-ads.txt`, icons and share cards.

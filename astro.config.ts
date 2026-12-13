@@ -12,16 +12,14 @@ export default defineConfig({
 
 	fonts: [
 		{
-			provider: fontProviders.local(),
+			// downloaded from Google Fonts at build time and served from this site
+			provider: fontProviders.google(),
 			name: 'Glory',
 			cssVariable: '--font-glory',
+			weights: ['100 800'],
+			styles: ['normal', 'italic'],
+			subsets: ['latin'],
 			fallbacks: ['system-ui', 'sans-serif'],
-			options: {
-				variants: [
-					{ weight: '100 800', style: 'normal', src: ['./src/assets/fonts/glory-latin.woff2'] },
-					{ weight: '100 800', style: 'italic', src: ['./src/assets/fonts/glory-italic-latin.woff2'] },
-				],
-			},
 		},
 	],
 

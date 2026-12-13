@@ -4,7 +4,7 @@ The Khanate website: the home page, and the page and privacy policy for Tethered
 
 ## Working on it
 
-Needs Node 22.23.4 or later and pnpm.
+Needs pnpm. The Node and pnpm versions are set only in `devEngines` in `package.json`; pnpm switches to that pnpm and downloads that Node by itself.
 
 ```sh
 pnpm install

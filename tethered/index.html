@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 	<meta charset="UTF-8">
+	<meta name="color-scheme" content="light dark">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<title>Tethered: a physics puzzle-platformer by Khanate</title>
 	<meta name="description" content="Drag a very heavy, sleepy ball through 200 physics puzzles. Pin it. Climb it. A puzzle-platformer for Android by Khanate.">
@@ -13,19 +14,28 @@
 	<meta property="og:url" content="https://khanate.pk/tethered/">
 	<meta property="og:image" content="https://khanate.pk/tethered/img/og.png">
 	<meta name="twitter:card" content="summary_large_image">
+	<link rel="preload" href="/assets/fonts/glory-latin.woff2" as="font" type="font/woff2" crossorigin>
+	<link rel="stylesheet" href="/brand.css">
 	<link rel="stylesheet" href="/tethered/tethered.css">
 </head>
 <body>
 	<header class="site-header">
 		<div class="wrap">
 			<a class="lockup" href="/" aria-label="Khanate home">
-				<img class="light" src="/assets/khanate-horizontal.svg" alt="Khanate" width="152" height="32">
-				<img class="dark" src="/assets/khanate-horizontal-dark.svg" alt="Khanate" width="152" height="32">
+				<img class="when-light" src="/assets/khanate-horizontal.svg" alt="Khanate" width="152" height="32">
+				<img class="when-dark" src="/assets/khanate-horizontal-dark.svg" alt="Khanate" width="152" height="32">
 			</a>
 			<nav>
 				<a href="/tethered/" aria-current="page">Tethered</a>
 				<a href="/tethered/privacy/">Privacy</a>
 			</nav>
+			<label class="icon-btn theme-switch">
+				<input type="checkbox" role="switch" id="theme-switch" class="visually-hidden">
+				<svg class="when-light" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" /></svg>
+				<svg class="when-dark" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5" /><path d="M12 1v3M12 20v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M1 12h3M20 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+				<span class="visually-hidden to-dark">Dark theme</span>
+				<span class="visually-hidden to-light">Light theme</span>
+			</label>
 		</div>
 	</header>
 
@@ -34,7 +44,7 @@
 			<div class="wrap">
 				<img class="hero-icon" src="/tethered/img/icon.webp" alt="Tethered app icon: Pip and Plum" width="160" height="160">
 				<div>
-					<h1>Tethered</h1>
+					<h1>Tethered<span class="plum" aria-hidden="true"></span></h1>
 					<p>Drag a very heavy, sleepy ball through 200 physics puzzles. Pin it. Climb it.</p>
 					<a class="badge" href="https://play.google.com/store/apps/details?id=pk.khanate.tethered"><small>Get it on</small> Google Play</a>
 				</div>
@@ -116,27 +126,36 @@
 
 	<footer class="site-footer">
 		<div class="wrap">
-			<span class="mark"><img src="/assets/brandmark.svg" alt="" width="28" height="28"> Tethered is made by <a href="/">Khanate</a></span>
+			<span class="mark"><img src="/assets/khanate-favicon.svg" alt="" width="28" height="28"> Tethered is made by <a href="/">Khanate</a></span>
 			<nav><a href="/tethered/privacy/">Privacy</a><a href="mailto:tethered@khanate.pk">Contact</a></nav>
 		</div>
 	</footer>
-	<dialog class="viewer" aria-label="Screenshot viewer">
-		<img alt="">
-		<button class="close" type="button" aria-label="Close">&times;</button>
-		<button class="prev" type="button" aria-label="Previous screenshot">&lsaquo;</button>
-		<button class="next" type="button" aria-label="Next screenshot">&rsaquo;</button>
+	<dialog class="viewer" aria-label="Screenshot viewer" closedby="any">
+		<figure>
+			<img alt="" width="1920" height="1080">
+			<figcaption aria-live="polite"><span class="count"></span> <span class="caption"></span></figcaption>
+		</figure>
+		<div class="controls">
+			<button class="prev" type="button" aria-label="Previous screenshot">&lsaquo;</button>
+			<button class="next" type="button" aria-label="Next screenshot">&rsaquo;</button>
+		</div>
+		<button class="close" type="button" aria-label="Close" autofocus>&times;</button>
 	</dialog>
 	<script>
 	(() => {
+		// Links open the full image without JS; with it, they open this viewer instead.
 		const links = [...document.querySelectorAll('.shots a')];
 		const dlg = document.querySelector('.viewer');
 		if (!dlg.showModal) return;
 		const img = dlg.querySelector('img');
+		const count = dlg.querySelector('.count');
+		const caption = dlg.querySelector('.caption');
 		let i = 0;
 		const show = (n) => {
 			i = (n + links.length) % links.length;
 			img.src = links[i].href;
-			img.alt = links[i].querySelector('img').alt;
+			count.textContent = `${i + 1} / ${links.length}`;
+			caption.textContent = links[i].querySelector('img').alt;
 		};
 		links.forEach((a, n) => a.addEventListener('click', (e) => {
 			e.preventDefault();
@@ -146,11 +165,20 @@
 		dlg.querySelector('.close').onclick = () => dlg.close();
 		dlg.querySelector('.prev').onclick = () => show(i - 1);
 		dlg.querySelector('.next').onclick = () => show(i + 1);
-		dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
 		dlg.addEventListener('keydown', (e) => {
 			if (e.key === 'ArrowLeft') show(i - 1);
 			if (e.key === 'ArrowRight') show(i + 1);
 		});
+		// closedby="any" closes on a click outside; Safari doesn't support it yet
+		if (!('closedBy' in HTMLDialogElement.prototype)) {
+			const outside = (e) => {
+				const r = dlg.getBoundingClientRect();
+				return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+			};
+			let pressedOutside = false;
+			dlg.addEventListener('pointerdown', (e) => { pressedOutside = outside(e); });
+			dlg.addEventListener('pointerup', (e) => { if (pressedOutside && outside(e)) dlg.close(); });
+		}
 	})();
 	</script>
 </body>

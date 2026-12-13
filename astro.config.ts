@@ -19,7 +19,10 @@ export default defineConfig({
 			weights: ['100 800'],
 			styles: ['normal', 'italic'],
 			subsets: ['latin'],
-			fallbacks: ['system-ui', 'sans-serif'],
+			// measured per weight and style in src/styles/font-fallbacks.css; Astro's generated one covers
+			// only regular Arial, so bold and italic text (and devices without Arial) shifted when Glory loaded
+			fallbacks: ['Glory Arial', 'Glory Roboto', 'Glory Noto', 'system-ui', 'sans-serif'],
+			optimizedFallbacks: false,
 		},
 	],
 

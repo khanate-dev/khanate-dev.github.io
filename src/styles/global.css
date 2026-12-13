@@ -45,7 +45,6 @@ body {
 	background: var(--bg);
 	color: var(--fg);
 	font-family: var(--font);
-	font-size-adjust: from-font;
 	overflow-wrap: break-word;
 	transition: background-color 0.3s, color 0.3s;
 }

@@ -1,0 +1,108 @@
+/*
+ * Fallbacks sized to match Glory, so nothing moves when it loads.
+ * size-adjust is Glory's width over each system font's, measured on this site's own text
+ * for regular, bold and italic; the vertical overrides are Glory's (ascent 0.9em, descent 0.22em).
+ * Re-measure if the site's text or weights change a lot.
+ */
+
+/* Windows, macOS and iOS (Arial); Linux (Liberation Sans has the same widths) */
+@font-face {
+	font-family: "Glory Arial";
+	src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans");
+	font-style: normal;
+	font-weight: 100 500;
+	size-adjust: 87.10%;
+	ascent-override: 103.33%;
+	descent-override: 25.26%;
+	line-gap-override: 0%;
+}
+
+@font-face {
+	font-family: "Glory Arial";
+	src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
+	font-style: normal;
+	font-weight: 600 800;
+	size-adjust: 80.78%;
+	ascent-override: 111.41%;
+	descent-override: 27.23%;
+	line-gap-override: 0%;
+}
+
+@font-face {
+	font-family: "Glory Arial";
+	src: local("Arial Italic"), local("Arial-ItalicMT"), local("Liberation Sans Italic"), local("LiberationSans-Italic");
+	font-style: italic;
+	font-weight: 100 800;
+	size-adjust: 85.58%;
+	ascent-override: 105.16%;
+	descent-override: 25.71%;
+	line-gap-override: 0%;
+}
+
+/* Android and ChromeOS */
+@font-face {
+	font-family: "Glory Roboto";
+	src: local("Roboto"), local("Roboto-Regular");
+	font-style: normal;
+	font-weight: 100 500;
+	size-adjust: 87.69%;
+	ascent-override: 102.63%;
+	descent-override: 25.09%;
+	line-gap-override: 0%;
+}
+
+@font-face {
+	font-family: "Glory Roboto";
+	src: local("Roboto Bold"), local("Roboto-Bold");
+	font-style: normal;
+	font-weight: 600 800;
+	size-adjust: 86.12%;
+	ascent-override: 104.51%;
+	descent-override: 25.55%;
+	line-gap-override: 0%;
+}
+
+@font-face {
+	font-family: "Glory Roboto";
+	src: local("Roboto Italic"), local("Roboto-Italic");
+	font-style: italic;
+	font-weight: 100 800;
+	size-adjust: 89.14%;
+	ascent-override: 100.96%;
+	descent-override: 24.68%;
+	line-gap-override: 0%;
+}
+
+/* other Linux desktops */
+@font-face {
+	font-family: "Glory Noto";
+	src: local("Noto Sans"), local("NotoSans-Regular");
+	font-style: normal;
+	font-weight: 100 500;
+	size-adjust: 82.79%;
+	ascent-override: 108.71%;
+	descent-override: 26.57%;
+	line-gap-override: 0%;
+}
+
+@font-face {
+	font-family: "Glory Noto";
+	src: local("Noto Sans Bold"), local("NotoSans-Bold");
+	font-style: normal;
+	font-weight: 600 800;
+	size-adjust: 78.90%;
+	ascent-override: 114.07%;
+	descent-override: 27.88%;
+	line-gap-override: 0%;
+}
+
+@font-face {
+	font-family: "Glory Noto";
+	src: local("Noto Sans Italic"), local("NotoSans-Italic");
+	font-style: italic;
+	font-weight: 100 800;
+	size-adjust: 88.32%;
+	ascent-override: 101.90%;
+	descent-override: 24.91%;
+	line-gap-override: 0%;
+}

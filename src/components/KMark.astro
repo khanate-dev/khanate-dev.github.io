@@ -1,14 +1,16 @@
 ---
 interface Props {
+	/** Rest with the pieces pulled apart (the 404 page). */
+	apart?: boolean;
 	/** The line under the K. */
 	hint?: string;
 }
 
-const { hint = 'psst… the K comes apart' } = Astro.props;
+const { apart = false, hint = 'psst… the K comes apart' } = Astro.props;
 ---
 
 <!-- Decorative and pointer-only: the K is three pieces you can drag and toss. -->
-<k-mark class="mark" aria-hidden="true">
+<k-mark class:list={['mark', { apart }]} aria-hidden="true">
 	<svg class="k" viewBox="-4 -4 72 72">
 		<path
 			class="piece stem"
@@ -113,6 +115,15 @@ const { hint = 'psst… the K comes apart' } = Astro.props;
 	.arc-top { --from: 5px -5px; --turn: -6deg; --delay: 0.35s; }
 	.arc-bottom { --from: 5px 5px; --turn: 6deg; --delay: 0.6s; }
 
+	/* the 404 K rests in pieces, so it needs more room */
+	.apart {
+		gap: 40px;
+
+		.stem { translate: -8px 2px; rotate: -8deg; }
+		.arc-top { translate: 10px -9px; rotate: 22deg; }
+		.arc-bottom { translate: 6px 12px; rotate: -14deg; }
+	}
+
 	@media (prefers-reduced-motion: no-preference) {
 		.piece {
 			/* springs home on release; no transition while held, so it tracks the pointer */
@@ -125,7 +136,7 @@ const { hint = 'psst… the K comes apart' } = Astro.props;
 		}
 
 		/* the pieces breathe apart when you get close */
-		.k:hover {
+		.mark:not(.apart) .k:hover {
 			.stem:not(:active) { translate: -2px 0; }
 			.arc-top:not(:active) { translate: 2.5px -2.5px; rotate: -6deg; }
 			.arc-bottom:not(:active) { translate: 2.5px 2.5px; rotate: 6deg; }

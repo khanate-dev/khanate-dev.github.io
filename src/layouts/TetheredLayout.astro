@@ -1,0 +1,150 @@
+---
+import { getImage } from 'astro:assets';
+import type { ComponentProps } from 'astro/types';
+import Logo from '../assets/logo.svg';
+import appIcon from '../assets/tethered/icon.png';
+import ThemeSwitch from '../components/ThemeSwitch.astro';
+import { contactEmail } from '../data/tethered';
+import '../styles/tethered.css';
+import BaseLayout from './BaseLayout.astro';
+
+type Props = Pick<ComponentProps<typeof BaseLayout>, 'title' | 'description' | 'shareTitle'>;
+
+const [favicon, appleIcon] = await Promise.all([
+	getImage({ src: appIcon, width: 64, height: 64, format: 'png', layout: 'none' }),
+	getImage({ src: appIcon, width: 180, height: 180, format: 'png', layout: 'none' }),
+]);
+
+const nav = [
+	{ label: 'Tethered', href: '/tethered/' },
+	{ label: 'Privacy', href: '/tethered/privacy/' },
+];
+---
+
+<BaseLayout
+	{...Astro.props}
+	shareImage={{ src: '/tethered/og.png', width: 1024, height: 500, alt: 'Pip and Plum, the Tethered characters' }}
+	icon={{ href: favicon.src, type: 'image/png' }}
+	appleIcon={appleIcon.src}
+>
+	<header class="site-header">
+		<div class="wrap">
+			<a class="lockup" href="/" aria-label="Khanate home">
+				<Logo aria-hidden="true" width={152} height={32} />
+			</a>
+			<nav aria-label="Tethered">
+				{
+					nav.map(({ label, href }) => (
+						<a href={href} aria-current={Astro.url.pathname === href ? 'page' : undefined}>
+							{label}
+						</a>
+					))
+				}
+			</nav>
+			<ThemeSwitch />
+		</div>
+	</header>
+
+	<slot />
+
+	<footer class="site-footer">
+		<div class="wrap">
+			<span class="made-by">
+				<img src="/favicon.svg" alt="" width="28" height="28" />
+				Tethered is made by <a href="/">Khanate</a>
+			</span>
+			<nav aria-label="Footer">
+				<a href="/tethered/privacy/">Privacy</a>
+				<a href={`mailto:${contactEmail}`}>Contact</a>
+			</nav>
+		</div>
+	</footer>
+</BaseLayout>
+
+<style>
+	/* ---------- header ---------- */
+
+	.site-header {
+		/* stays put while the rest of the page cross-fades between Tethered pages */
+		view-transition-name: site-header;
+
+		.wrap {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			gap: 0 12px;
+			min-block-size: 88px;
+		}
+
+		nav {
+			display: flex;
+			gap: 22px;
+		}
+
+		nav a {
+			color: var(--fg);
+			font-size: 1.05rem;
+			font-weight: 700;
+			text-decoration: none;
+
+			&:hover,
+			&[aria-current] {
+				text-decoration: underline;
+				text-decoration-color: var(--purple);
+				text-decoration-thickness: 3px;
+				text-underline-offset: 6px;
+			}
+		}
+	}
+
+	.lockup {
+		margin-right: auto;
+		color: var(--fg);
+
+		:global(svg) {
+			height: 32px;
+			width: auto;
+		}
+	}
+
+	/* ---------- footer ---------- */
+
+	.site-footer {
+		padding: 0 0 48px;
+		color: var(--muted);
+
+		.wrap {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 8px 24px;
+			align-items: center;
+			justify-content: space-between;
+		}
+
+		/* the chain, once more */
+		.wrap::before {
+			content: '';
+			flex-basis: 100%;
+			border-top: 3px dashed var(--rule);
+			margin-bottom: 28px;
+		}
+
+		nav {
+			display: flex;
+			gap: 18px;
+		}
+	}
+
+	.made-by {
+		display: inline-flex;
+		align-items: center;
+		gap: 10px;
+	}
+
+	@media (max-width: 640px) {
+		.site-header .wrap { min-block-size: 72px; gap: 0 4px; }
+		.site-header nav { gap: 14px; margin-right: 4px; }
+		.site-header nav a { font-size: 1rem; }
+		.lockup :global(svg) { height: 24px; }
+	}
+</style>

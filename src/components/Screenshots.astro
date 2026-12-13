@@ -1,0 +1,326 @@
+---
+import { getImage, Picture } from 'astro:assets';
+import type { Screenshot } from '../data/tethered';
+
+interface Props {
+	shots: Screenshot[];
+}
+
+const { shots } = Astro.props;
+
+// Each thumbnail links to the full-size shot, so it works without JS; with JS it opens the viewer.
+const full = await Promise.all(shots.map(({ src }) => getImage({ src, width: 1920, format: 'avif', layout: 'none' })));
+---
+
+<shot-gallery>
+	<div class="shots">
+		{
+			shots.map(({ src, alt }, i) => (
+				<figure>
+					<a href={full[i]?.src}>
+						<Picture
+							src={src}
+							alt={alt}
+							width={960}
+							widths={[480, 960, 1440]}
+							sizes="(min-width: 920px) 462px, calc(100vw - 52px)"
+							formats={['avif']}
+							fallbackFormat="webp"
+						/>
+					</a>
+				</figure>
+			))
+		}
+	</div>
+
+	<dialog class="viewer" aria-label="Screenshot viewer" closedby="any">
+		<figure>
+			<img alt="" width="1920" height="1080" />
+			<figcaption aria-live="polite"><span class="count"></span> <span class="caption"></span></figcaption>
+		</figure>
+		<div class="controls">
+			<button class="prev" type="button" aria-label="Previous screenshot">&lsaquo;</button>
+			<button class="next" type="button" aria-label="Next screenshot">&rsaquo;</button>
+		</div>
+		<button class="close" type="button" aria-label="Close" autofocus>&times;</button>
+	</dialog>
+</shot-gallery>
+
+<script>
+	class ShotGallery extends HTMLElement {
+		#controller = new AbortController();
+		#index = 0;
+
+		connectedCallback() {
+			const dialog = this.querySelector('dialog');
+			const image = dialog?.querySelector('img');
+			const count = dialog?.querySelector('.count');
+			const caption = dialog?.querySelector('.caption');
+			if (!dialog || !image || !count || !caption) return;
+
+			const links = [...this.querySelectorAll<HTMLAnchorElement>('.shots a')];
+			const signal = this.#controller.signal;
+
+			const show = (n: number) => {
+				this.#index = (n + links.length) % links.length;
+				const link = links[this.#index];
+				if (!link) return;
+				image.src = link.href;
+				count.textContent = `${this.#index + 1} / ${links.length}`;
+				caption.textContent = link.querySelector('img')?.alt ?? '';
+			};
+
+			links.forEach((link, n) =>
+				link.addEventListener(
+					'click',
+					(event) => {
+						event.preventDefault();
+						show(n);
+						dialog.showModal();
+					},
+					{ signal },
+				),
+			);
+
+			dialog.addEventListener(
+				'click',
+				(event) => {
+					const button = event.target instanceof Element ? event.target.closest('button') : null;
+					if (button?.classList.contains('close')) dialog.close();
+					if (button?.classList.contains('prev')) show(this.#index - 1);
+					if (button?.classList.contains('next')) show(this.#index + 1);
+				},
+				{ signal },
+			);
+
+			dialog.addEventListener(
+				'keydown',
+				(event) => {
+					if (event.key === 'ArrowLeft') show(this.#index - 1);
+					if (event.key === 'ArrowRight') show(this.#index + 1);
+				},
+				{ signal },
+			);
+
+			// closedby="any" closes on a click outside; Safari doesn't support it yet
+			if (!('closedBy' in HTMLDialogElement.prototype)) {
+				const outside = (event: PointerEvent) => {
+					const r = dialog.getBoundingClientRect();
+					return event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom;
+				};
+				let pressedOutside = false;
+				dialog.addEventListener('pointerdown', (event) => (pressedOutside = outside(event)), { signal });
+				dialog.addEventListener('pointerup', (event) => pressedOutside && outside(event) && dialog.close(), { signal });
+			}
+		}
+
+		disconnectedCallback() {
+			this.#controller.abort();
+		}
+	}
+
+	customElements.define('shot-gallery', ShotGallery);
+</script>
+
+<style>
+	shot-gallery {
+		display: block;
+	}
+
+	/* screenshots: outlined cards, a little askew until you look at one */
+	.shots {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(420px, 100%), 1fr));
+		gap: 28px;
+		margin-top: 36px;
+
+		figure {
+			margin: 0;
+		}
+
+		figure:nth-child(odd) { --tilt: -1deg; }
+		figure:nth-child(even) { --tilt: 1deg; }
+
+		a {
+			display: block;
+			border: 2px solid var(--line);
+			border-radius: 14px;
+			overflow: hidden;
+			cursor: zoom-in;
+			rotate: var(--tilt, 0deg);
+
+			@media (prefers-reduced-motion: no-preference) {
+				transition: rotate 0.6s var(--spring), translate 0.6s var(--spring), box-shadow 0.3s;
+			}
+
+			&:hover,
+			&:focus-visible {
+				rotate: 0deg;
+				translate: 0 -6px;
+				box-shadow: var(--shadow);
+			}
+		}
+
+		:global(img) {
+			width: 100%;
+			height: auto;
+			aspect-ratio: 16 / 9;
+		}
+	}
+
+	/* ---------- the viewer: an outlined card, like everything else ---------- */
+
+	.viewer {
+		width: min(92vw, 1100px);
+		max-width: none;
+		max-height: none;
+		padding: 18px;
+		overflow: visible; /* lets the close sticker sit on the corner */
+		border: 2px solid var(--line);
+		border-radius: 22px;
+		background: var(--bg);
+		color: var(--fg);
+		box-shadow: 10px 12px 0 var(--purple);
+
+		/* keep scrolling inside the viewer from moving the page behind it */
+		&:modal {
+			overscroll-behavior: contain;
+		}
+
+		&::backdrop {
+			background: rgb(51 51 51 / 0.75);
+			backdrop-filter: blur(3px);
+			overflow: hidden;
+			overscroll-behavior: contain;
+		}
+
+		&[open] {
+			display: grid;
+			grid-template-columns: 1fr auto;
+			align-items: center;
+			gap: 14px 20px;
+
+			@media (prefers-reduced-motion: no-preference) {
+				animation: viewer-in 0.6s var(--spring);
+
+				&::backdrop {
+					animation: fade-in 0.3s ease-out;
+				}
+			}
+		}
+
+		figure {
+			display: contents;
+		}
+
+		img {
+			grid-column: 1 / -1;
+			width: 100%;
+			height: auto;
+			max-height: calc(100dvh - 180px);
+			object-fit: contain;
+			border: 2px solid var(--line);
+			border-radius: 14px;
+			background: var(--card);
+		}
+
+		figcaption {
+			font-size: 1.15rem;
+			font-weight: 600;
+			line-height: 1.3;
+		}
+	}
+
+	.count {
+		display: inline-block;
+		margin-right: 8px;
+		padding: 2px 10px 0;
+		border: 2px solid var(--line);
+		border-radius: 999px;
+		background: var(--butter);
+		color: var(--ink);
+		font-size: 0.95rem;
+		font-weight: 700;
+		rotate: -3deg;
+	}
+
+	.controls {
+		display: flex;
+		gap: 10px;
+	}
+
+	button {
+		display: grid;
+		place-items: center;
+		width: 48px;
+		height: 48px;
+		padding: 0 0 4px;
+		border: 2px solid var(--line);
+		border-radius: 50%;
+		background: var(--bg);
+		color: var(--fg);
+		font: 700 2rem/1 var(--font);
+		cursor: pointer;
+		box-shadow: 3px 4px 0 var(--line);
+
+		&:hover,
+		&:focus-visible {
+			background: var(--purple);
+			color: var(--white);
+		}
+
+		@media (prefers-reduced-motion: no-preference) {
+			transition: translate 0.1s, box-shadow 0.1s, background-color 0.2s;
+
+			&:active {
+				translate: 3px 4px;
+				box-shadow: 0 0 0 var(--line);
+			}
+		}
+	}
+
+	/* a sticker on the corner */
+	.close {
+		position: absolute;
+		top: -20px;
+		right: -20px;
+		background: var(--butter);
+		color: var(--ink);
+		rotate: 8deg;
+	}
+
+	@keyframes viewer-in {
+		from {
+			opacity: 0;
+			scale: 0.92;
+			rotate: -2deg;
+		}
+	}
+
+	@keyframes fade-in {
+		from {
+			opacity: 0;
+		}
+	}
+
+	@media (max-width: 640px) {
+		.viewer {
+			width: calc(100vw - 32px);
+			padding: 12px;
+			box-shadow: 6px 8px 0 var(--purple);
+
+			&[open] {
+				grid-template-columns: 1fr;
+			}
+		}
+
+		.controls {
+			justify-content: space-between;
+		}
+
+		.close {
+			top: -16px;
+			right: -10px;
+		}
+	}
+</style>

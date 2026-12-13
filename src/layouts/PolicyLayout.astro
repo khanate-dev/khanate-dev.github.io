@@ -1,0 +1,55 @@
+---
+import type { MarkdownLayoutProps } from 'astro';
+import TetheredLayout from './TetheredLayout.astro';
+
+type Props = MarkdownLayoutProps<{ title: string; description: string; updated: string }>;
+
+const { title, description } = Astro.props.frontmatter;
+const updated = new Date(Astro.props.frontmatter.updated);
+---
+
+<TetheredLayout title={`${title} | Khanate`} shareTitle={title} {description}>
+	<main class="policy">
+		<div class="wrap narrow">
+			<h1>{title}</h1>
+			<p class="updated">
+				Last updated: <time datetime={updated.toISOString().slice(0, 10)}
+					>{updated.toLocaleDateString('en-GB', { dateStyle: 'long', timeZone: 'UTC' })}</time
+				>
+			</p>
+			<slot />
+		</div>
+	</main>
+</TetheredLayout>
+
+<style>
+	.policy {
+		padding: 32px 0 72px;
+	}
+
+	h1 {
+		font-size: clamp(2.2rem, 7vw, 3.6rem);
+		margin-bottom: 10px;
+	}
+
+	.updated {
+		color: var(--muted);
+		margin-top: 0;
+	}
+
+	/* the Markdown body isn't part of this component, so these reach it with :global() */
+	.policy :global(h2) {
+		font-size: 1.45rem;
+		text-transform: none;
+		line-height: 1.2;
+		margin: 44px 0 8px;
+	}
+
+	.policy :global(.summary) {
+		padding: 18px 22px;
+		border: 2px solid var(--line);
+		border-left: 10px solid var(--purple);
+		border-radius: 14px;
+		background: var(--card);
+	}
+</style>

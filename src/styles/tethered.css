@@ -1,0 +1,46 @@
+/* Tethered pages: type and links. Palette, font and theme switch come from global.css. */
+
+body {
+	font-size: 1.0625rem;
+	line-height: 1.6;
+}
+
+p {
+	text-wrap: pretty;
+}
+
+a {
+	color: var(--link);
+	text-decoration-thickness: 2px;
+	text-underline-offset: 3px;
+}
+
+h1,
+h2 {
+	margin: 0;
+	text-wrap: balance;
+	font-weight: 800;
+	line-height: 0.95;
+	text-transform: uppercase;
+}
+
+h2 {
+	margin-bottom: 18px;
+	font-size: clamp(2rem, 5vw, 2.8rem);
+}
+
+h3 {
+	margin: 0 0 8px;
+	font-size: 1.3rem;
+	font-weight: 700;
+}
+
+.wrap {
+	max-width: 1000px;
+	margin: 0 auto;
+	padding: 0 24px;
+}
+
+.narrow {
+	max-width: 720px;
+}

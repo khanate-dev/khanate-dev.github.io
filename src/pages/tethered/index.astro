@@ -1,0 +1,304 @@
+---
+import { Picture } from 'astro:assets';
+import appIcon from '../../assets/tethered/icon.png';
+import Screenshots from '../../components/Screenshots.astro';
+import { contactEmail, features, playStoreUrl, screenshots, worlds } from '../../data/tethered';
+import TetheredLayout from '../../layouts/TetheredLayout.astro';
+---
+
+<TetheredLayout
+	title="Tethered: a physics puzzle-platformer by Khanate"
+	shareTitle="Tethered"
+	description="Drag a very heavy, sleepy ball through 200 physics puzzles. Pin it. Climb it. A puzzle-platformer for Android by Khanate."
+>
+	<main>
+		<div class="hero">
+			<div class="wrap">
+				<Picture
+					class="hero-icon"
+					src={appIcon}
+					alt="Tethered app icon: Pip and Plum"
+					width={180}
+					height={180}
+					layout="fixed"
+					formats={['avif']}
+					fallbackFormat="webp"
+					priority
+				/>
+				<div>
+					<h1>Tethered<span class="plum" aria-hidden="true"></span></h1>
+					<p>Drag a very heavy, sleepy ball through 200 physics puzzles. Pin it. Climb it.</p>
+					<a class="badge" href={playStoreUrl}><small>Get it on</small> Google Play</a>
+				</div>
+			</div>
+		</div>
+
+		<section>
+			<div class="wrap">
+				<h2>One chain, two friends</h2>
+				<p class="lead">
+					Pip woke up chained to Plum: a very heavy, very sleepy ball. Legend says the chain breaks at the end of
+					the world. Plum won't move on its own, so you haul it, swing it and fling it. Park it on pressure plates to
+					hold gates open. Pin it in place with the anchor and use it as a step. Every level is a small puzzle about
+					weight, momentum and a chain that never stretches.
+				</p>
+				<Screenshots shots={screenshots} />
+			</div>
+		</section>
+
+		<section>
+			<div class="wrap">
+				<h2>20 worlds, 200 levels</h2>
+				<p class="lead">
+					Each world ends with an escape level, with a wall of rumbling earth (or a wave) right behind you.
+					Three-star every level in a world to unlock its bonus Rush level.
+				</p>
+				<ul class="pills worlds" aria-label="Worlds">
+					{worlds.map((world) => <li>{world}</li>)}
+				</ul>
+				<div class="features">
+					{
+						features.map((feature) => (
+							<div class="card">
+								<h3>{feature.title}</h3>
+								{'points' in feature ? (
+									<ul>
+										{feature.points.map((point) => (
+											<li>{point}</li>
+										))}
+									</ul>
+								) : (
+									<p>{feature.text}</p>
+								)}
+							</div>
+						))
+					}
+				</div>
+			</div>
+		</section>
+
+		<section>
+			<div class="wrap">
+				<h2>Get in touch</h2>
+				<p class="lead">
+					Found a bug, stuck on a level, or have an idea? Write to
+					<a href={`mailto:${contactEmail}`}>{contactEmail}</a>. Read how the game handles your data in the
+					<a href="/tethered/privacy/">privacy policy</a>.
+				</p>
+			</div>
+		</section>
+	</main>
+</TetheredLayout>
+
+<style>
+	/* ---------- hero ---------- */
+
+	.hero .wrap {
+		display: flex;
+		align-items: center;
+		gap: clamp(28px, 6vw, 64px);
+		padding-block: 48px 72px;
+	}
+
+	.hero :global(picture) {
+		flex: none;
+	}
+
+	.hero :global(.hero-icon) {
+		width: clamp(120px, 20vw, 180px);
+		height: auto;
+		border: 2px solid var(--line);
+		border-radius: 22%;
+		box-shadow: var(--shadow);
+		rotate: -4deg;
+
+		@media (prefers-reduced-motion: no-preference) {
+			transition: rotate 0.7s var(--spring);
+
+			&:hover {
+				rotate: 6deg;
+			}
+		}
+	}
+
+	h1 {
+		position: relative;
+		display: inline-block;
+		font-size: clamp(3.2rem, 11vw, 7rem);
+		padding-right: 0.55em; /* room for Plum */
+	}
+
+	/* Plum, the very sleepy ball, dangling from the title on its chain */
+	.plum {
+		position: absolute;
+		top: 0.08em;
+		right: 0.12em;
+		width: 0.32em;
+		display: grid;
+		justify-items: center;
+		transform-origin: top center;
+
+		&::before {
+			content: '';
+			height: 0.55em;
+			border-left: 0.045em dashed var(--fg);
+		}
+
+		&::after {
+			content: '';
+			width: 100%;
+			aspect-ratio: 1;
+			border: 0.03em solid var(--line);
+			border-radius: 50%;
+			background: var(--purple);
+		}
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		/* a few swings that settle, then one more nudge on hover */
+		.plum {
+			animation: swing 3.2s var(--ease-out) 0.6s both;
+		}
+
+		h1:hover .plum {
+			animation: nudge 2.4s var(--ease-out) both;
+		}
+	}
+
+	@keyframes swing {
+		0% { rotate: 0deg; }
+		12% { rotate: 24deg; }
+		30% { rotate: -16deg; }
+		48% { rotate: 10deg; }
+		66% { rotate: -5deg; }
+		84% { rotate: 2deg; }
+		100% { rotate: 0deg; }
+	}
+
+	@keyframes nudge {
+		0% { rotate: 0deg; }
+		15% { rotate: -18deg; }
+		40% { rotate: 10deg; }
+		65% { rotate: -4deg; }
+		100% { rotate: 0deg; }
+	}
+
+	.hero p {
+		font-size: clamp(1.25rem, 2.4vw, 1.5rem);
+		line-height: 1.4;
+		margin: 18px 0 28px;
+		max-width: 30ch;
+	}
+
+	/* the one button: ink pill with a purple shadow */
+	.badge {
+		display: inline-flex;
+		align-items: baseline;
+		gap: 10px;
+		padding: 12px 24px 10px;
+		border: 2px solid var(--line);
+		border-radius: 999px;
+		background: var(--fg);
+		color: var(--bg);
+		box-shadow: 5px 6px 0 var(--purple);
+		font-size: 1.25rem;
+		font-weight: 700;
+		text-decoration: none;
+
+		small {
+			font-size: 0.8em;
+			font-weight: 400;
+		}
+
+		@media (prefers-reduced-motion: no-preference) {
+			transition: translate 0.5s var(--spring), box-shadow 0.3s;
+
+			&:hover {
+				translate: 0 -3px;
+				box-shadow: 7px 9px 0 var(--purple);
+			}
+
+			/* pressed into its shadow */
+			&:active {
+				translate: 4px 5px;
+				box-shadow: 1px 1px 0 var(--purple);
+				transition-duration: 0.1s;
+			}
+		}
+	}
+
+	/* ---------- sections ---------- */
+
+	section {
+		padding: 64px 0;
+	}
+
+	/* the chain between sections */
+	section + section {
+		padding-top: 0;
+
+		.wrap::before {
+			content: '';
+			display: block;
+			border-top: 3px dashed var(--rule);
+			margin-bottom: 64px;
+		}
+	}
+
+	.lead {
+		font-size: 1.2rem;
+		max-width: 60ch;
+		margin: 0;
+	}
+
+	.worlds {
+		margin-top: 32px;
+
+		li {
+			padding: 5px 14px 3px;
+		}
+	}
+
+	/* feature cards: paint-chip style, a colour strip on top */
+	.features {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+		gap: 24px;
+		margin-top: 44px;
+	}
+
+	.card {
+		--c: var(--purple);
+		border: 2px solid var(--line);
+		border-top: 14px solid var(--c);
+		border-radius: 14px;
+		background: var(--card);
+		padding: 18px 20px 20px;
+
+		&:nth-child(3n + 2) { --c: var(--gold); }
+		&:nth-child(3n + 3) { --c: var(--indigo); }
+
+		p,
+		ul {
+			margin: 0;
+			color: var(--muted);
+			font-size: 1.05rem;
+		}
+
+		ul {
+			padding-left: 18px;
+		}
+
+		li + li {
+			margin-top: 4px;
+		}
+	}
+
+	@media (max-width: 640px) {
+		.hero .wrap {
+			flex-direction: column;
+			align-items: flex-start;
+			padding-block: 24px 48px;
+		}
+	}
+</style>

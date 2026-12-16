@@ -23,7 +23,10 @@ const nav = [
 
 <BaseLayout
 	{...Astro.props}
-	shareImage={{ src: '/tethered/og.png', width: 1024, height: 500, alt: 'Pip and Plum, the Tethered characters' }}
+	shareImages={[
+		{ src: '/tethered/og.png', width: 1024, height: 500, alt: 'Pip and Plum, the Tethered characters' },
+		{ src: '/tethered/og-square.png', width: 512, height: 512, alt: 'Pip and Plum, the Tethered characters' },
+	]}
 	icon={{ href: favicon.src, type: 'image/png' }}
 	appleIcon={appleIcon.src}
 >

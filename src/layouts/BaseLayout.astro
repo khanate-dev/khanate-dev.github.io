@@ -2,7 +2,6 @@
 import type { ImageMetadata } from 'astro';
 import { Font } from 'astro:assets';
 import khanateShare from '../assets/share/khanate.png';
-import khanateShareSquare from '../assets/share/khanate-square.png';
 import '../styles/font-fallbacks.css';
 import '../styles/global.css';
 
@@ -22,14 +21,8 @@ interface Props {
 	description: string;
 	/** The share card's title; defaults to `title`. */
 	shareTitle?: string;
-	/** The wide share card; X shows this one. */
+	/** The share card: a wide image, about 1.91:1, which LinkedIn and Facebook show as a large card. */
 	shareImage?: ShareImage;
-	/**
-	 * The square share card. It goes first among the og:image tags: WhatsApp takes the
-	 * first and squashes a wide one into its square thumbnail. Facebook and LinkedIn take it too and crop
-	 * it to their 1.91:1 banner, so keep what matters inside the middle 52% of its height.
-	 */
-	shareSquare?: ShareImage;
 	/** The tab icon; defaults to the Khanate K. */
 	icon?: { href: string; type: string };
 	/** The home-screen icon; defaults to the Khanate K on cream. */
@@ -41,7 +34,6 @@ const {
 	description,
 	shareTitle = title,
 	shareImage = { image: khanateShare, alt: 'The Khanate K logo and wordmark' },
-	shareSquare = { image: khanateShareSquare, alt: 'The Khanate K logo' },
 	icon = { href: '/favicon.svg', type: 'image/svg+xml' },
 	appleIcon = '/apple-touch-icon.png',
 } = Astro.props;
@@ -73,16 +65,10 @@ const speculationRules = JSON.stringify({
 		<meta property="og:title" content={shareTitle} />
 		<meta property="og:description" content={description} />
 		<meta property="og:url" content={canonical} />
-		{
-			[shareSquare, shareImage].map(({ image: { src, width, height }, alt }) => (
-				<>
-					<meta property="og:image" content={new URL(src, Astro.site)} />
-					<meta property="og:image:width" content={String(width)} />
-					<meta property="og:image:height" content={String(height)} />
-					<meta property="og:image:alt" content={alt} />
-				</>
-			))
-		}
+		<meta property="og:image" content={new URL(shareImage.image.src, Astro.site)} />
+		<meta property="og:image:width" content={String(shareImage.image.width)} />
+		<meta property="og:image:height" content={String(shareImage.image.height)} />
+		<meta property="og:image:alt" content={shareImage.alt} />
 		<meta name="twitter:card" content="summary_large_image" />
 		<meta name="twitter:image" content={new URL(shareImage.image.src, Astro.site)} />
 		<meta name="twitter:image:alt" content={shareImage.alt} />

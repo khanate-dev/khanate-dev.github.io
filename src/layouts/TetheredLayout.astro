@@ -2,6 +2,8 @@
 import { getImage } from 'astro:assets';
 import type { ComponentProps } from 'astro/types';
 import Logo from '../assets/logo.svg';
+import shareImage from '../assets/share/tethered.png';
+import shareSquare from '../assets/share/tethered-square.png';
 import appIcon from '../assets/tethered/icon.png';
 import ThemeSwitch from '../components/ThemeSwitch.astro';
 import { contactEmail } from '../data/tethered';
@@ -23,8 +25,8 @@ const nav = [
 
 <BaseLayout
 	{...Astro.props}
-	shareImage={{ src: '/tethered/og.png', width: 1024, height: 500, alt: 'Pip and Plum, the Tethered characters' }}
-	shareSquare={{ src: '/tethered/og-square.png', width: 512, height: 512, alt: 'Pip and Plum, the Tethered characters' }}
+	shareImage={{ image: shareImage, alt: 'Pip and Plum, the Tethered characters' }}
+	shareSquare={{ image: shareSquare, alt: 'Pip and Plum, the Tethered characters' }}
 	icon={{ href: favicon.src, type: 'image/png' }}
 	appleIcon={appleIcon.src}
 >

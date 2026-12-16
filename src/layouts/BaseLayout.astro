@@ -21,7 +21,8 @@ interface Props {
 	shareImage?: ShareImage;
 	/**
 	 * The square share card, from public/. It goes first among the og:image tags: WhatsApp takes the
-	 * first and squashes a wide one into its square thumbnail.
+	 * first and squashes a wide one into its square thumbnail. Facebook and LinkedIn take it too and crop
+	 * it to their 1.91:1 banner, so keep what matters inside the middle 52% of its height.
 	 */
 	shareSquare?: ShareImage;
 	/** The tab icon; defaults to the Khanate K. */
@@ -35,7 +36,7 @@ const {
 	description,
 	shareTitle = title,
 	shareImage = { src: '/og.png', width: 1200, height: 630, alt: 'The Khanate K logo and wordmark' },
-	shareSquare = { src: '/og-square.png', width: 800, height: 800, alt: 'The Khanate K logo and wordmark' },
+	shareSquare = { src: '/og-square.png', width: 800, height: 800, alt: 'The Khanate K logo' },
 	icon = { href: '/favicon.svg', type: 'image/svg+xml' },
 	appleIcon = '/apple-touch-icon.png',
 } = Astro.props;
